@@ -94,14 +94,20 @@ http://community.nu31.space {
 			header Cache-Control "no-store"
 			respond `function FindProxyForURL(url, host) {
   host = host.toLowerCase();
+  var wildcards = [
+    "*jlcpcb*",
+    "*jlc*",
+    "*lcsc*",
+    "*easyeda*",
+    "*lceda*",
+    "*oshwlab*"
+  ];
+  for (var w = 0; w < wildcards.length; w++) {
+    if (shExpMatch(host, wildcards[w])) {
+      return "HTTPS {$PROXY_DOMAIN:proxy.nu31.space}:443";
+    }
+  }
   var domains = [
-    "jlcpcb.com",
-    "lcsc.com",
-    "easyeda.com",
-    "oshwlab.com",
-    "jlc3dp.com",
-    "jlcmc.com",
-    "jlcdfm.com",
     "oshpark.com",
     "pcbway.com",
     "mouser.com",
@@ -116,7 +122,7 @@ http://community.nu31.space {
   ];
   for (var i = 0; i < domains.length; i++) {
     var d = domains[i];
-    if (host === d || dnsDomainIs(host, "." + d)) {
+    if (host === d || shExpMatch(host, "*." + d)) {
       return "HTTPS {$PROXY_DOMAIN:proxy.nu31.space}:443";
     }
   }

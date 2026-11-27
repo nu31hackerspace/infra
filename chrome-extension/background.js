@@ -1,11 +1,13 @@
+const DEFAULT_WILDCARDS = [
+  "*jlcpcb*",
+  "*jlc*",
+  "*lcsc*",
+  "*easyeda*",
+  "*lceda*",
+  "*oshwlab*"
+];
+
 const DEFAULT_DOMAINS = [
-  "jlcpcb.com",
-  "lcsc.com",
-  "easyeda.com",
-  "oshwlab.com",
-  "jlc3dp.com",
-  "jlcmc.com",
-  "jlcdfm.com",
   "oshpark.com",
   "pcbway.com",
   "mouser.com",
@@ -88,6 +90,7 @@ async function loadEffectiveConfig() {
 }
 
 function buildSmartPacScript(proxyHost, proxyPort, domains) {
+  const wildcardsJson = JSON.stringify(DEFAULT_WILDCARDS);
   const domainsJson = JSON.stringify(domains);
   const proxyToken = `HTTPS ${proxyHost}:${proxyPort}`;
   return `function FindProxyForURL(url, host) {
@@ -95,10 +98,16 @@ function buildSmartPacScript(proxyHost, proxyPort, domains) {
   if (host === ${JSON.stringify(proxyHost.toLowerCase())}) {
     return "DIRECT";
   }
+  var wildcards = ${wildcardsJson};
+  for (var w = 0; w < wildcards.length; w++) {
+    if (shExpMatch(host, wildcards[w])) {
+      return ${JSON.stringify(proxyToken)};
+    }
+  }
   var domains = ${domainsJson};
   for (var i = 0; i < domains.length; i++) {
     var d = domains[i];
-    if (host === d || dnsDomainIs(host, "." + d)) {
+    if (host === d || shExpMatch(host, "*." + d)) {
       return ${JSON.stringify(proxyToken)};
     }
   }
