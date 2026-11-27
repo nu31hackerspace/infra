@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Nu31 London Proxy",
+  "version": "1.0.0",
+  "description": "Routes JLCPCB, LCSC, and checkout traffic through the Nu31 London server for @nu31.space colleagues.",
+  "permissions": [
+    "proxy",
+    "storage",
+    "privacy",
+    "webRequest",
+    "webRequestAuthProvider"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "storage": {
+    "managed_schema": "schema.json"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Nu31 London Proxy"
+  }
+}

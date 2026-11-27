@@ -39,6 +39,9 @@ services:
       - caddy-data:/caddy_storage
     environment:
       - TZ=UTC
+      - PROXY_DOMAIN=${PROXY_DOMAIN:-proxy.nu31.space}
+      - PROXY_USER=${PROXY_USER}
+      - PROXY_PASSWORD=${PROXY_PASSWORD}
     deploy:
       update_config:
         order: start-first

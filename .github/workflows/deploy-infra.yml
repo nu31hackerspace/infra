@@ -15,6 +15,9 @@ env:
   PASSWORD: ${{ secrets.PASSWORD }}
 
   MQTT_TLS_DOMAIN: mqtt.nu31.space
+  PROXY_DOMAIN: proxy.nu31.space
+  PROXY_USER: ${{ vars.PROXY_USER || vars.USERNAME }}
+  PROXY_PASSWORD: ${{ secrets.PROXY_PASSWORD || secrets.PASSWORD }}
 
   ROOT_SSH_PRIVATE_KEY: ${{ secrets.ROOT_SSH_PRIVATE_KEY }}
 
@@ -51,6 +54,9 @@ jobs:
           write_var GCS_BUCKET
           write_var GCS_SA_KEY_BASE64
           write_var MQTT_TLS_DOMAIN
+          write_var PROXY_DOMAIN
+          write_var PROXY_USER
+          write_var PROXY_PASSWORD
 
       # Dozzle login: one user, the shared USERNAME + PASSWORD. The password is
       # piped through stdin so it never shows up in the process list.

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nu31 London Proxy</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { width: 320px; margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; font-size: 13px; }
+    h1 { font-size: 15px; margin: 0 0 4px 0; display: flex; align-items: center; justify-content: space-between; }
+    .sub { color: #94a3b8; font-size: 11px; margin-bottom: 12px; }
+    .modes { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .mode-btn {
+      text-align: left; padding: 9px 10px; border-radius: 8px; border: 1px solid #334155;
+      background: #1e293b; color: #e2e8f0; cursor: pointer; transition: 0.15s;
+    }
+    .mode-btn:hover { border-color: #64748b; }
+    .mode-btn.active { border-color: #3b82f6; background: #1d4ed8; color: #ffffff; }
+    .mode-title { font-weight: 600; font-size: 13px; display: block; }
+    .mode-desc { font-size: 11px; opacity: 0.85; display: block; margin-top: 2px; }
+    .check-box {
+      background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 9px 10px; margin-bottom: 10px;
+    }
+    .btn-secondary {
+      width: 100%; padding: 7px; border-radius: 6px; border: 1px solid #475569;
+      background: #334155; color: #f8fafc; cursor: pointer; font-weight: 500; font-size: 12px;
+    }
+    .btn-secondary:hover { background: #475569; }
+    #ipResult { margin-top: 7px; font-size: 11px; color: #cbd5e1; line-height: 1.4; word-break: break-word; }
+    details { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; }
+    summary { cursor: pointer; font-weight: 600; font-size: 12px; color: #cbd5e1; }
+    .field { margin-top: 8px; }
+    label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
+    input {
+      width: 100%; padding: 6px 8px; border-radius: 5px; border: 1px solid #475569;
+      background: #0f172a; color: #f8fafc; font-size: 12px;
+    }
+    .managed-badge {
+      font-size: 10px; background: #065f46; color: #a7f3d0; padding: 2px 6px; border-radius: 999px;
+    }
+    .warn { color: #fbbf24; font-size: 11px; margin-bottom: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>
+    <span>🇬🇧 Nu31 London Proxy</span>
+    <span id="managedBadge" class="managed-badge" style="display:none;">@nu31.space</span>
+  </h1>
+  <div class="sub">Routes PCB &amp; component sites via London VPS</div>
+
+  <div id="credWarn" class="warn">⚠️ Enter proxy username &amp; password in Connection Settings below.</div>
+
+  <div class="modes">
+    <button class="mode-btn" data-mode="smart">
+      <span class="mode-title">Smart Mode (Recommended)</span>
+      <span class="mode-desc">JLCPCB, LCSC, EasyEDA, Mouser, DigiKey via London</span>
+    </button>
+    <button class="mode-btn" data-mode="full">
+      <span class="mode-title">All Browser Traffic (Checkout)</span>
+      <span class="mode-desc">Route 100% of Chrome tabs via London (Stripe/PayPal/3DS)</span>
+    </button>
+    <button class="mode-btn" data-mode="off">
+      <span class="mode-title">Off (Direct Connection)</span>
+      <span class="mode-desc">Do not route traffic through London</span>
+    </button>
+  </div>
+
+  <div class="check-box">
+    <button id="checkIpBtn" class="btn-secondary">Check Exit Location (ipinfo.io)</button>
+    <div id="ipResult">Click to verify London exit IP.</div>
+  </div>
+
+  <details id="settingsBox">
+    <summary>Connection Settings</summary>
+    <div class="field">
+      <label for="proxyHost">Proxy Host</label>
+      <input id="proxyHost" type="text" placeholder="proxy.nu31.space" />
+    </div>
+    <div class="field">
+      <label for="proxyPort">Proxy Port</label>
+      <input id="proxyPort" type="number" placeholder="443" />
+    </div>
+    <div class="field">
+      <label for="proxyUsername">Username</label>
+      <input id="proxyUsername" type="text" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="proxyPassword">Password</label>
+      <input id="proxyPassword" type="password" autocomplete="off" />
+    </div>
+    <div class="field">
+      <button id="saveBtn" class="btn-secondary">Save Settings</button>
+    </div>
+  </details>
+
+  <script src="popup.js"></script>
+</body>
+</html>

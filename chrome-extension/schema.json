@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "proxyHost": {
+      "title": "London HTTPS Proxy Host",
+      "description": "Hostname of the Caddy HTTPS forward proxy (e.g. proxy.nu31.space)",
+      "type": "string"
+    },
+    "proxyPort": {
+      "title": "London HTTPS Proxy Port",
+      "description": "Port of the Caddy HTTPS forward proxy (default 443)",
+      "type": "integer"
+    },
+    "proxyUsername": {
+      "title": "Proxy Username",
+      "description": "Basic auth username configured on Caddy forward_proxy",
+      "type": "string"
+    },
+    "proxyPassword": {
+      "title": "Proxy Password",
+      "description": "Basic auth password configured on Caddy forward_proxy",
+      "type": "string"
+    },
+    "defaultMode": {
+      "title": "Default Routing Mode",
+      "description": "smart (PCB/component domains only), full (all browser traffic), or off",
+      "type": "string",
+      "enum": ["smart", "full", "off"]
+    },
+    "extraDomains": {
+      "title": "Extra Domains for Smart Mode",
+      "description": "Additional base domains to route via London in Smart Mode",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

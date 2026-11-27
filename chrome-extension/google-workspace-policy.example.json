@@ -1,0 +1,20 @@
+{
+  "proxyHost": {
+    "Value": "proxy.nu31.space"
+  },
+  "proxyPort": {
+    "Value": 443
+  },
+  "proxyUsername": {
+    "Value": "nu31"
+  },
+  "proxyPassword": {
+    "Value": "REPLACE_WITH_PROXY_PASSWORD"
+  },
+  "defaultMode": {
+    "Value": "smart"
+  },
+  "extraDomains": {
+    "Value": []
+  }
+}

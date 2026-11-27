@@ -2,6 +2,7 @@
         email vovochkastelmashchuk@gmail.com
         # Cloudflare terminates TLS; origin serves plain HTTP and never redirects.
         auto_https disable_redirects
+        order forward_proxy before respond
         storage file_system {
                 root /caddy_storage/
         }
@@ -66,5 +67,84 @@ http://events.nu31.space {
 
 http://community.nu31.space {
     reverse_proxy * nodebb_app:4567
+}
+
+# London HTTPS forward proxy for @nu31.space Chrome browsers.
+# Requires DNS-only (grey cloud) A record in Cloudflare for PROXY_DOMAIN.
+# `:443` is required alongside the hostname so HTTP CONNECT requests (whose
+# Host header is the destination domain, e.g. jlcpcb.com:443) match this route.
+:443, {$PROXY_DOMAIN:proxy.nu31.space} {
+	route {
+		forward_proxy {
+			basic_auth {$PROXY_USER} {$PROXY_PASSWORD}
+			hosts {$PROXY_DOMAIN:proxy.nu31.space}
+			ports 80 443
+			hide_ip
+			hide_via
+			acl {
+				deny 169.254.0.0/16 100.64.0.0/10 fc00::/7
+				deny 10.0.0.0/8 127.0.0.0/8 172.16.0.0/12 192.168.0.0/16 ::1/128 fe80::/10
+				allow all
+			}
+		}
+
+		@pac path /proxy.pac
+		handle @pac {
+			header Content-Type "application/x-ns-proxy-autoconfig; charset=utf-8"
+			header Cache-Control "no-store"
+			respond `function FindProxyForURL(url, host) {
+  host = host.toLowerCase();
+  var domains = [
+    "jlcpcb.com",
+    "lcsc.com",
+    "easyeda.com",
+    "oshwlab.com",
+    "jlc3dp.com",
+    "jlcmc.com",
+    "jlcdfm.com",
+    "oshpark.com",
+    "pcbway.com",
+    "mouser.com",
+    "mouser.co.uk",
+    "digikey.com",
+    "digikey.co.uk",
+    "farnell.com",
+    "rs-online.com",
+    "ipinfo.io",
+    "ifconfig.me",
+    "ipleak.net"
+  ];
+  for (var i = 0; i < domains.length; i++) {
+    var d = domains[i];
+    if (host === d || dnsDomainIs(host, "." + d)) {
+      return "HTTPS {$PROXY_DOMAIN:proxy.nu31.space}:443";
+    }
+  }
+  return "DIRECT";
+}
+` 200
+		}
+
+		@full_pac path /full.pac
+		handle @full_pac {
+			header Content-Type "application/x-ns-proxy-autoconfig; charset=utf-8"
+			header Cache-Control "no-store"
+			respond `function FindProxyForURL(url, host) {
+  host = host.toLowerCase();
+  if (isPlainHostName(host) ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      shExpMatch(host, "*.local") ||
+      shExpMatch(host, "10.*") ||
+      shExpMatch(host, "192.168.*")) {
+    return "DIRECT";
+  }
+  return "HTTPS {$PROXY_DOMAIN:proxy.nu31.space}:443";
+}
+` 200
+		}
+
+		respond "Nu31 London HTTPS Proxy — OK" 200
+	}
 }
 

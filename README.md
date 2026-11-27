@@ -17,7 +17,7 @@ The project provides all infrastruture require to implement simple pet projects 
 The infrastructure includes the following:
 - Docker Swarm
 - Postgress
-- Caddy reverse proxy
+- Caddy reverse proxy + London HTTPS forward proxy (`proxy.nu31.space`)
 - Live logs for every container ([Dozzle](https://github.com/amir20/dozzle))
 
 ## Infrastructure components
@@ -146,4 +146,38 @@ To check the result, open a shell in the broker container
 ```sh
 mosquitto_ctrl -u "$MQTT_ADMIN_USER" -P "$MQTT_ADMIN_PASSWORD" dynsec listClients
 mosquitto_ctrl -u "$MQTT_ADMIN_USER" -P "$MQTT_ADMIN_PASSWORD" dynsec getRole topic:sensors/kitchen
+```
+
+## London HTTPS Proxy (Chrome for `@nu31.space`)
+
+Caddy is built with `caddyserver/forwardproxy` (`caddy/Dockerfile`) and exposes an authenticated HTTPS forward proxy on `https://proxy.nu31.space:443` so `@nu31.space` colleagues appear in **London, UK** when visiting sites like JLCPCB, LCSC, EasyEDA, Mouser, and DigiKey.
+
+### 1. Required one-time setup
+
+1. **Cloudflare DNS:** Create an `A` record for `proxy.nu31.space` pointing to the London VPS IP with **Proxy status = DNS only (grey cloud)** (same as `mqtt.nu31.space`), so Caddy obtains a Let's Encrypt certificate directly.
+2. **GitHub Actions credentials (optional but recommended):**
+   By default, `deploy-infra.yml` falls back to `vars.USERNAME` and `secrets.PASSWORD`. To avoid sharing admin credentials with colleagues, add dedicated repository variable `PROXY_USER` and repository secret `PROXY_PASSWORD` in **GitHub Settings → Secrets and variables → Actions**.
+
+### 2. Roll out to `@nu31.space` colleagues
+
+You can roll this out either **without any extension** (via Google Workspace PAC policy) or **with the included Chrome extension** (`chrome-extension/`):
+
+#### Option A — Google Workspace Native PAC Policy (5 min, no extension)
+In [Google Admin Console](https://admin.google.com):
+1. Go to **Devices → Chrome → Settings → Users & browsers** and select your `@nu31.space` organizational unit.
+2. Under **Network → Proxy mode**, choose **Always use the proxy auto-config specified below** and enter:
+   - `https://proxy.nu31.space/proxy.pac` *(Smart mode: JLCPCB, LCSC, EasyEDA, Mouser, DigiKey, IP check sites)*
+   - or `https://proxy.nu31.space/full.pac` *(All Chrome traffic)*
+3. Under **WebRTC UDP port range / IP handling**, restrict non-proxied UDP so WebRTC cannot leak local ISP IPs.
+4. When a colleague signs into their `@nu31.space` Chrome profile and opens `jlcpcb.com`, Chrome asks once for `PROXY_USER` / `PROXY_PASSWORD` and saves it.
+
+#### Option B — `chrome-extension/` (Zero password prompts + 1-click Full London toggle)
+- **Quick local install (4 colleagues):** Open `chrome://extensions` in the `@nu31.space` Chrome profile → enable **Developer mode** → click **Load unpacked** → select the `chrome-extension/` folder → enter `PROXY_USER` & `PROXY_PASSWORD` once in *Connection Settings*.
+- **Automatic org-wide force-install (up to 10+ colleagues):** Zip `chrome-extension/`, publish it **Privately to `nu31.space`** in the Chrome Web Store Developer Dashboard, then in `admin.google.com` (**Devices → Chrome → Apps & extensions → Users & browsers**) add the Extension ID as **Force install** and paste `chrome-extension/google-workspace-policy.example.json` (with your real `PROXY_PASSWORD`) into **Policy for extensions**. Colleagues get silent authentication, WebRTC leak protection, and a 1-click **All Browser Traffic** toggle for payment/3DS checkouts.
+
+### 3. Quick CLI test after deploy
+
+```sh
+curl -fsSL https://proxy.nu31.space/proxy.pac
+curl -x "https://${PROXY_USER}:${PROXY_PASSWORD}@proxy.nu31.space:443" https://ipinfo.io/json
 ```
